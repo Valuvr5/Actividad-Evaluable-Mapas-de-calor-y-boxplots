@@ -1,0 +1,48 @@
+import pandas as pd
+import numpy as np
+import seaborn as sns
+import matplotlib.pyplot as plt
+df = pd.read_csv("Mall_Customers.csv")
+
+print(df.head())
+print(df.info())
+print(df.describe())
+
+import matplotlib.pyplot as plt
+
+df.hist(bins=15, figsize=(10,6), color='skyblue', edgecolor='black')
+plt.tight_layout()
+plt.show()
+
+import seaborn as sns
+
+plt.figure(figsize=(12,5))
+for i, col in enumerate(['Age', 'Annual Income (k$)', 'Spending Score (1-100)']):
+    plt.subplot(1,3,i+1)
+    sns.boxplot(y=df[col])
+    plt.title(col)
+plt.tight_layout()
+plt.show()
+
+plt.figure(figsize=(6,5))
+numeric_cols = ["CustomerID", "Annual Income (k$)", "Spending Score (1-100)"]
+sns.heatmap(df[numeric_cols].corr(), annot=True, cmap='coolwarm')
+plt.show()
+plt.figure(figsize=(8,6))
+
+## PREGUNTAS 
+# ¿Hay alguna variable que no aporta información?
+-Sí, CustomerID. Es solo un identificador. Además, en el heatmap aparece una correlación muy alta con Annual Income (k$) (~0.98) que es espuria (proviene del orden del archivo, no de una relación real). Por eso la elimino antes de analizar.
+#Si tuvieras que eliminar variables, ¿cuáles quitarías y por qué?
+-Quito CustomerID por ser un ID. Si voy a hacer clustering solo con variables numéricas, también excluiría Gender (o la codifico) para evitar que el modelo se sesgue por una categoría y enfocarme en Age, Annual Income (k$) y Spending Score (1–100), que sí describen comportamiento.
+#¿Existen variables que tengan datos extraños?
+-En los boxplots se observa un outlier en Annual Income (k$) (cerca de 137). En Age y Spending Score no se ven valores extremos preocupantes; más bien, Spending Score muestra bimodalidad (grupos que gastan poco vs. mucho), lo cual es esperado y útil para segmentar. No hay nulos y los tipos de datos son correctos.
+#Si comparas las variables, ¿todas están en rangos similares? ¿Crees que esto afecte?
+-No. Age va ~18–70, Income ~15–137 y Spending Score 1–100. Estos rangos son distintos y sí afectan a métodos sensibles a la escala (p. ej., K-Means, distancias). Antes de modelar, estandarizo (StandardScaler) o uso MinMax para que ninguna variable domine por magnitud.
+#¿Puedes encontrar grupos que se parezcan? ¿Qué grupos son estos?
+-Sí. A partir de la forma de los histogramas y la casi nula correlación lineal Income–Score del heatmap (r≈0), se distinguen perfiles que suelen aparecer cuando corro K-Means sobre Age, Income y Score (escalados):
+Alto ingreso + alto score = “high spenders” con gran potencial de valor.
+Alto ingreso + bajo score = capacidad alta pero bajo gasto; objetivo de activación.
+Bajo/medio ingreso + alto score = sensibles a promociones; buen engagement.
+Bajo ingreso + bajo score = perfil conservador/ocasional.
+Adicionalmente, por los boxplots de Age, suelen verse jóvenes con score más alto y personas mayores con score más bajo (tendencia esperada, no estricta).
